@@ -1,70 +1,146 @@
-# Getting Started with Create React App
+# Appointment Planner (React)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A front-end challenge project to practice functional React components and hooks by building a simple contacts and appointments manager. The app has two pages:
 
-## Available Scripts
+- Contacts: View and add contacts
+- Appointments: View and add appointments associated with a contact
 
-In the project directory, you can run:
+Routing between pages is implemented with React Router.
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- Add and list contacts (name, phone, email)
+- Add and list appointments (title/name, contact, date, time)
+- Duplicate-name prevention for contacts
+- Reusable list rendering via Tile/TileList components
+- Contact selection via a ContactPicker component
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Tech Stack
 
-### `npm test`
+- React (functional components + hooks)
+- React Router
+- Create React App tooling
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Getting Started
 
-### `npm run build`
+Prerequisites:
+- Node.js and npm installed
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Setup:
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the dev server:
+   ```bash
+   npm start
+   ```
+3. Open http://localhost:3000 if a tab doesn’t open automatically.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Build for production:
+```bash
+npm run build
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Project Structure
 
-### `npm run eject`
+```
+public/
+  index.html
+  index.css
+src/
+  App.js
+  index.js
+  containers/
+    contactsPage/
+      ContactsPage.js
+    appointmentsPage/
+      AppointmentsPage.js
+  components/
+    contactForm/
+      ContactForm.js
+    appointmentForm/
+      AppointmentForm.js
+    contactPicker/
+      ContactPicker.js
+    tile/
+      Tile.js
+    tileList/
+      TileList.js
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Key files:
+- `src/App.js`: Top-level stateful component; holds contacts and appointments, passes props to pages, and handles routing.
+- `src/containers/contactsPage/ContactsPage.js`: Manages adding/listing contacts.
+- `src/containers/appointmentsPage/AppointmentsPage.js`: Manages adding/listing appointments.
+- `src/components/*`: Stateless, reusable form and display components.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Implementation Requirements (Summary)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+1. App (`src/App.js`)
+   - Keep state: `contacts: Array<Contact>`, `appointments: Array<Appointment>`
+   - Provide callbacks:
+     - `addContact(name, phone, email)` → push new contact
+     - `addAppointment(title, contact, datetime)` → push new appointment
+   - Pass props to pages:
+     - To `ContactsPage`: contacts, `addContact`
+     - To `AppointmentsPage`: appointments, contacts, `addAppointment`
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+2. ContactsPage (`src/containers/contactsPage/ContactsPage.js`)
+   - Local state: name, phone, email
+   - Detect duplicate names when name changes and indicate duplicates
+   - On submit: add contact only if not duplicate; then clear form
+   - Render:
+     - Add Contact: `ContactForm` (controlled inputs, submit handler)
+     - Contacts: `TileList` with contacts
 
-## Learn More
+3. ContactForm (`src/components/contactForm/ContactForm.js`)
+   - Stateless; render a form with 3 controlled inputs (name, phone, email) and submit button
+   - Phone input should include a `pattern` regex for your locale (e.g., `^\\+?[0-9\-() ]{7,}$`)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+4. TileList (`src/components/tileList/TileList.js`)
+   - Stateless; receive an array of objects
+   - Map objects to `Tile` components, passing `name` and `description` props
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+5. Tile (`src/components/tile/Tile.js`)
+   - Stateless; receive `name` and `description`
+   - Render `<p class="tile-title">` for name
+   - Render each value in `description` as `<p class="tile">`
+   - Tips: `Object.values(description).map((v, i) => ...)`
 
-### Code Splitting
+6. AppointmentsPage (`src/containers/appointmentsPage/AppointmentsPage.js`)
+   - Local state: title, contact, datetime
+   - On submit: add appointment and clear form
+   - Render:
+     - Add Appointment: `AppointmentForm`
+     - Appointments: `TileList` with appointments
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+7. AppointmentForm (`src/components/appointmentForm/AppointmentForm.js`)
+   - Stateless; render a form with controlled inputs for title, contact, datetime
+   - Include `ContactPicker` for selecting a contact
+   - Use `getTodayString()` to set `min` on date input
 
-### Analyzing the Bundle Size
+8. ContactPicker (`src/components/contactPicker/ContactPicker.js`)
+   - Stateless; props: `contacts`, `onChange`, `value`, `name`
+   - Render a `<select>`:
+     - Default option: "No Contact Selected" with value ""
+     - Options from contact names
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Usage Notes
 
-### Making a Progressive Web App
+- Phone pattern: Adjust the regex to match the phone-number format you prefer.
+- Date picker: Ensure `min` uses today’s date via `getTodayString()` so past dates are disabled.
+- Routing: You don’t need prior React Router knowledge—the starter already wires routes for you.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Scripts
 
-### Advanced Configuration
+- `npm start` — Run dev server with hot reload
+- `npm test` — Run tests (if/when added)
+- `npm run build` — Production build
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Learning Objectives
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- Practice functional components and hooks
+- Manage lifted state across routes
+- Build reusable presentational components
+- Work with controlled forms and validation
